@@ -1,0 +1,18 @@
+#include "utils.h"
+
+// wake on touch
+void sleep_cb(lv_event_t *e)
+{	
+	rtc_gpio_init(WAKEUP_GPIO);
+	rtc_gpio_set_direction(WAKEUP_GPIO, RTC_GPIO_MODE_INPUT_ONLY);
+	rtc_gpio_pullup_en(WAKEUP_GPIO);
+	rtc_gpio_pulldown_dis(WAKEUP_GPIO);
+	esp_sleep_enable_ext0_wakeup(WAKEUP_GPIO, 0);
+
+	rtc_gpio_init(TP_RST_PIN);
+	rtc_gpio_set_direction(TP_RST_PIN, RTC_GPIO_MODE_OUTPUT_ONLY);
+	rtc_gpio_set_level(TP_RST_PIN, 1);
+	rtc_gpio_hold_en(TP_RST_PIN);
+	delay(1000);
+	esp_deep_sleep_start();
+}
