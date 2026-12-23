@@ -46,14 +46,39 @@ void update_timer(lv_timer_t *timer)
 	int sec;
 	int mins;
 	int hou;
-    // std::string time;
-    // std::ostringstream tim;
-	extRtc.getTime(&hou, &mins, &sec);
-    char timestr[20];
+	int mday;
+	int wday;
+	char wdaystr[4];
+	int month;
+	int year;
+	extRtc.getDateTime(&year, &month, &mday, &wday, &hou, &mins, &sec);
+	switch (wday) {
+		case 0:
+			strcpy(wdaystr, "Mon");
+			break;
+		case 1:
+			strcpy(wdaystr, "Tue");
+			break;
+		case 2:
+			strcpy(wdaystr, "Wed");
+			break;
+		case 3:
+			strcpy(wdaystr, "Thu");
+			break;
+		case 4:
+			strcpy(wdaystr, "Fri");
+			break;
+		case 5:
+			strcpy(wdaystr, "Sat");
+			break;
+		case 6:
+			strcpy(wdaystr, "Sun");
+			break;
+	}
+    char timestr[9];
+	char datestr[20];
     sprintf(timestr, "%02u:%02u:%02u", hou, mins, sec);
-    // tim << hou << ":" << mins << ":" << sec;
-    // tim >> time;
-    lv_label_set_text(label, timestr);
-    // Serial.println("set time");
-	lv_label_set_text_fmt(tmLabel, "%lld", time(NULL));
+	sprintf(datestr, "%s %02u.%02u.%02u", wdaystr, mday, month, year);
+    lv_label_set_text(clocklbl, timestr);
+	lv_label_set_text(datelbl, datestr);
 }
