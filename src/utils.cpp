@@ -1,4 +1,5 @@
 #include "utils.h"
+#include "ui.h"
 
 PCF85063 extRtc;
 
@@ -38,4 +39,21 @@ unsigned long getTime(void) {
 	time_t now = time(NULL);
 	extRtc.setTime(now);
 	return now;
+}
+
+void update_timer(lv_timer_t *timer)
+{
+	int sec;
+	int mins;
+	int hou;
+    // std::string time;
+    // std::ostringstream tim;
+	extRtc.getTime(&hou, &mins, &sec);
+    char timestr[20];
+    sprintf(timestr, "%02u:%02u:%02u", hou, mins, sec);
+    // tim << hou << ":" << mins << ":" << sec;
+    // tim >> time;
+    lv_label_set_text(label, timestr);
+    // Serial.println("set time");
+	lv_label_set_text_fmt(tmLabel, "%lld", time(NULL));
 }

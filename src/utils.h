@@ -18,5 +18,6 @@ extern PCF85063 extRtc;
 void sleep_cb(lv_event_t *e);
 void connect_WIFI();
 unsigned long getTime(void);
+void update_timer(lv_timer_t *timer);
 
 #endif // UTILS_H
