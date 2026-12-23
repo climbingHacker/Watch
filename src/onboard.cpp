@@ -161,3 +161,21 @@ bool onboard_setup(void) {
   digitalWrite(LCD_BL, HIGH); // use analogWrite()/LEDC to fade instead
   return true;
 }
+
+static void setDisplayRotation(lv_display_rotation_t rotation)
+{
+    lv_display_set_rotation(display, rotation);
+
+    switch (rotation) {
+    case LV_DISPLAY_ROTATION_90:
+    case LV_DISPLAY_ROTATION_270:
+        lv_st7789_set_gap(display, 20, 0);
+        break;
+
+    case LV_DISPLAY_ROTATION_0:
+    case LV_DISPLAY_ROTATION_180:
+    default:
+        lv_st7789_set_gap(display, 0, 20);
+        break;
+    }
+}

@@ -43,6 +43,7 @@
 
 extern lv_display_t *display;
 bool onboard_setup(void);
+static void setDisplayRotation(lv_display_rotation_t rotation);
 
 
 #endif // ONBOARD_H
