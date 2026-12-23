@@ -158,19 +158,25 @@ time_t PCF85063::getTime()
     return unix_time;
 }
 
-void PCF85063::getDateTime(int *year, int *month, int *day, int *hour, int *minute, int *second)
+void PCF85063::getDateTime(int *year, int *month, int *mday, int *wday, int *hour, int *minute, int *second)
 {
     Wire.beginTransmission(PCF85063_ADDR);
     Wire.write(RTC_SECOND_ADDR);
     Wire.endTransmission();
     Wire.requestFrom(PCF85063_ADDR, 7);
     *second = Wire.read() & 0x7F;
+    *second = (*second & 0xF) + 10 * (*second >> 4); // covert from BDC
     *minute = Wire.read() & 0x7F;
+    *minute = (*minute & 0xF) + 10 * (*minute >> 4); // covert from BDC
     *hour = Wire.read() & 0x3F;
-    *day = Wire.read() & 0x3F;
-    int wday = Wire.read() & 0x07;
+    *hour = (*hour & 0xF) + 10 * (*hour >> 4); // covert from BDC
+    *mday = Wire.read() & 0x3F;
+    *mday = (*mday & 0xF) + 10 * (*mday >> 4); // covert from BDC
+    *wday = Wire.read() & 0x07;
     *month = Wire.read() & 0x1F;
+    *month = (*month & 0xF) + 10 * (*month >> 4); // covert from BDC
     *year = Wire.read() & 0xFF;
+    *year = (*year & 0xF) + 10 * (*year >> 4) + 2000; // covert from BDC and add century
 }
 
 void PCF85063::getTime(int *hour, int *minute, int *second)

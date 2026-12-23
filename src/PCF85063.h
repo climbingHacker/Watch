@@ -43,7 +43,7 @@ public:
      * @param minute 
      * @param second 
      */
-    void getDateTime(int *year, int *month, int *day, int *hour, int *minute, int *second);
+    void getDateTime(int *year, int *month, int *mday, int *wday, int *hour, int *minute, int *second);
     /**
      * @brief Writes Time to the passed pointers
      * 
