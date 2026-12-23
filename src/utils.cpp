@@ -1,5 +1,7 @@
 #include "utils.h"
 
+PCF85063 extRtc;
+
 // wake on touch
 void sleep_cb(lv_event_t *e)
 {	
@@ -15,4 +17,25 @@ void sleep_cb(lv_event_t *e)
 	rtc_gpio_hold_en(TP_RST_PIN);
 	delay(1000);
 	esp_deep_sleep_start();
+}
+
+void connect_WIFI() {
+	Serial.println("\nConnecting...");
+	WiFi.mode(WIFI_STA);
+	WiFi.disconnect(true);
+	WiFi.begin(SSID, PASSWORD);
+    while(WiFi.status() != WL_CONNECTED){
+        Serial.print(".");
+        delay(100);
+    }
+
+    Serial.println("\nConnected to the WiFi network");
+    Serial.print("IP: ");
+    Serial.println(WiFi.localIP());
+}
+unsigned long getTime(void) {
+	configTime(GMTOFFSET, DAYLIGHTOFFSET, NTPSRV);
+	time_t now = time(NULL);
+	extRtc.setTime(now);
+	return now;
 }
