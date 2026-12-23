@@ -162,7 +162,7 @@ bool onboard_setup(void) {
   return true;
 }
 
-static void setDisplayRotation(lv_display_rotation_t rotation)
+void setDisplayRotation(lv_display_rotation_t rotation)
 {
     lv_display_set_rotation(display, rotation);
 
