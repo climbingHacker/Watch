@@ -1,4 +1,5 @@
 #include "Wire.h"
+#include "time.h"
 
 #ifndef PCF85063_H
 #define PCF85063_H
@@ -31,7 +32,7 @@ public:
      * 
      * @return int 
      */
-    uint32_t getTime();
+    time_t getTime();
     /**
      * @brief Writes Date and Time to the passed pointers
      * 
@@ -95,8 +96,13 @@ public:
      * @return int 
      */
     int getSecond();
-    void setTime(int time);
-    void setTime(int year, int month, int day, int hour, int minute, int second, int millis);
+    /**
+     * @brief Set the current UNIX Time
+     * 
+     * @param int time Set time using
+     */
+    void setTime(time_t timestamp);
+    void setTime(int* year, int month, int day, int hour, int minute, int second, int millis);
     void setYear(int year);
     void setMonth(int month);
     void setDay(int day);

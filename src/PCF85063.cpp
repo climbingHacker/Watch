@@ -1,19 +1,25 @@
 #include "PCF85063.h"
 
-uint32_t PCF85063::getTime()
+PCF85063::PCF85063() {}
+
+time_t PCF85063::getTime()
 {
     Wire.beginTransmission(PCF85063_ADDR);
     Wire.write(RTC_SECOND_ADDR);
     Wire.endTransmission();
     Wire.requestFrom(PCF85063_ADDR, 7);
     int sec = Wire.read() & 0x7F;
+    sec = (sec & 0xF) + 10 * (sec >> 4);
     int min = Wire.read() & 0x7F;
     int hour = Wire.read() & 0x3F;
     int day = Wire.read() & 0x3F;
-    int wday = Wire.read() & 0x07;
+    Wire.read(); // don't process weekday
     int month = Wire.read() & 0x1F;
     int year = Wire.read() & 0xFF;
-    uint32_t unix_time = sec;
+    time_t unix_time = sec;
+    unix_time += min * 60;
+    unix_time += hour * 60 * 60;
+    unix_time += day * 24 * 60 * 60;
     switch (month)
     {
     case 1:
@@ -148,7 +154,42 @@ uint32_t PCF85063::getTime()
     default:
         break;
     }
+    unix_time += year * 365 * 24 * 60 * 60;
     return unix_time;
+}
+
+void PCF85063::getDateTime(int *year, int *month, int *day, int *hour, int *minute, int *second)
+{
+    Wire.beginTransmission(PCF85063_ADDR);
+    Wire.write(RTC_SECOND_ADDR);
+    Wire.endTransmission();
+    Wire.requestFrom(PCF85063_ADDR, 7);
+    *second = Wire.read() & 0x7F;
+    *minute = Wire.read() & 0x7F;
+    *hour = Wire.read() & 0x3F;
+    *day = Wire.read() & 0x3F;
+    int wday = Wire.read() & 0x07;
+    *month = Wire.read() & 0x1F;
+    *year = Wire.read() & 0xFF;
+}
+
+void PCF85063::getTime(int *hour, int *minute, int *second)
+{
+    Wire.beginTransmission(PCF85063_ADDR);
+    Wire.write(RTC_SECOND_ADDR);
+    Wire.endTransmission();
+    Wire.requestFrom(PCF85063_ADDR, 7);
+    *second = Wire.read() & 0x7F;
+    *second = (*second & 0xF) + 10 * (*second >> 4);
+    *minute = Wire.read() & 0x7F;
+    *minute = (*minute & 0xF) + 10 * (*minute >> 4);
+    *hour = Wire.read() & 0x3F;
+    *hour = (*hour & 0xF) + 10 * (*hour >> 4);
+    // don't process date info further
+    Wire.read() & 0x3F;
+    Wire.read() & 0x07;
+    Wire.read() & 0x1F;
+    Wire.read() & 0xFF;
 }
 
 int PCF85063::getYear()
@@ -159,4 +200,42 @@ int PCF85063::getYear()
     Wire.requestFrom(PCF85063_ADDR, 1);
     int year = Wire.read() + 1970; // RTC year calculation begins at UNIX epoch
     return year;
+}
+int PCF85063::getMonth()
+{
+    Wire.beginTransmission(PCF85063_ADDR);
+    Wire.write(RTC_MONTH_ADDR);
+    Wire.endTransmission();
+    Wire.requestFrom(PCF85063_ADDR, 1);
+    uint8_t m = Wire.read();
+    return m;
+}
+void PCF85063::setTime(time_t timestamp)
+{
+    uint8_t buffer;
+    struct tm *timegmt = gmtime(&timestamp);
+    Wire.beginTransmission(PCF85063_ADDR);
+    Wire.write(RTC_SECOND_ADDR);
+    buffer = (timegmt->tm_sec / 10) << 4; // convert to BCD
+    buffer += timegmt->tm_sec % 10;
+    Wire.write(buffer & 0x7F); // write seconds
+    buffer = (timegmt->tm_min / 10) << 4; // convert to BCD
+    buffer += timegmt->tm_min % 10;
+    Wire.write(buffer & 0x7F);
+    buffer = (timegmt->tm_hour / 10) << 4; // convert to BCD
+    buffer += timegmt->tm_hour % 10;
+    Wire.write(buffer & 0x3F);
+    buffer = (timegmt->tm_mday / 10) << 4; // convert to BCD
+    buffer += timegmt->tm_mday % 10;
+    Wire.write(buffer & 0x3F);
+    buffer = timegmt->tm_wday; 
+    Wire.write(buffer & 0x07);
+    buffer = (timegmt->tm_mon / 10) << 4; // convert to BCD
+    buffer += timegmt->tm_mon % 10;
+    Wire.write(buffer & 0x1F);
+    int year = timegmt->tm_year % 100; // century years
+    buffer = (year / 10) << 4; // convert to BCD
+    buffer += year % 10;
+    Wire.write(buffer & 0xFF);
+    Wire.endTransmission();
 }
