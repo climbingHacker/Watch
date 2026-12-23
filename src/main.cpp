@@ -2,9 +2,6 @@
 #include "utils.h"
 #include "ui.h"
 
-
-
-
 void setup()
 {
 	// Initialize hardware and configuration here.
