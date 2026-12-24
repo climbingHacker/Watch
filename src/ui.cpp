@@ -2,8 +2,15 @@
 
 lv_obj_t *clocklbl;
 lv_obj_t *datelbl;
+lv_obj_t *ipLabel;
 
-
+// helper functions for lvgl
+void wifi_cb(lv_event_t *e) {
+    connect_WIFI();
+}
+void time_cb(lv_event_t *e) {
+    getTime();
+}
 
 void setup_ui() {
     lv_obj_t * tabview = lv_tabview_create(lv_screen_active());
@@ -22,17 +29,26 @@ void setup_ui() {
 	lv_obj_set_size(miscTabLayout, LV_PCT(100), LV_PCT(100));
     lv_obj_set_size(clockTabLayout, LV_PCT(100), LV_PCT(100));
 
-	lv_obj_t *button = lv_button_create(miscTabLayout);
-	lv_obj_t *labelBtn = lv_label_create(button);
-	lv_obj_t *ipLabel = lv_label_create(miscTabLayout);
+	lv_obj_t *deepsleepBtn = lv_button_create(miscTabLayout);
+    lv_obj_t *wifiBtn = lv_button_create(miscTabLayout);
+    lv_obj_t *timeBtn = lv_button_create(miscTabLayout);
 
-	lv_label_set_text(labelBtn, "test");
-	lv_obj_add_event_cb(button, sleep_cb, LV_EVENT_PRESSED, NULL);
+	lv_obj_t *deepsleepBtnLbl = lv_label_create(deepsleepBtn);
+    lv_obj_t *wifiBtnLbl = lv_label_create(wifiBtn);
+    lv_obj_t *timeBtnLbl = lv_label_create(timeBtn);
+	ipLabel = lv_label_create(miscTabLayout);
+
+	lv_label_set_text(deepsleepBtnLbl, "deepsleep");
+	lv_label_set_text(wifiBtnLbl, "connect WIFI");
+	lv_label_set_text(timeBtnLbl, "sync Time");
+
+	lv_obj_add_event_cb(deepsleepBtn, sleep_cb, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(wifiBtn, wifi_cb, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(timeBtn, time_cb, LV_EVENT_PRESSED, NULL);
     clocklbl = lv_label_create(clockTabLayout);
     datelbl = lv_label_create(clockTabLayout);
     lv_obj_set_style_text_font(clocklbl, &lv_font_montserrat_48, 0);
 	lv_label_set_text_fmt(ipLabel, "IP: %s", WiFi.localIP().toString().c_str());
-    lv_timer_create(update_timer, 1000, NULL);
-	Serial.println(time(NULL));
+    lv_timer_create(update_clock, 1000, NULL);
 
 }

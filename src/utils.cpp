@@ -41,7 +41,7 @@ unsigned long getTime(void) {
 	return now;
 }
 
-void update_timer(lv_timer_t *timer)
+void update_clock(lv_timer_t *timer)
 {
 	int sec;
 	int mins;
@@ -81,4 +81,5 @@ void update_timer(lv_timer_t *timer)
 	sprintf(datestr, "%s %02u.%02u.%02u", wdaystr, mday, month, year);
     lv_label_set_text(clocklbl, timestr);
 	lv_label_set_text(datelbl, datestr);
+	lv_label_set_text_fmt(ipLabel, "IP: %s", WiFi.localIP().toString().c_str());
 }

@@ -13,8 +13,6 @@ void setup()
 		while (true)
 			delay(100);
 	}
-	connect_WIFI();
-	getTime();
 	setDisplayRotation(LV_DISPLAY_ROTATION_90);
 	setup_ui();
 
